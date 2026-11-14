@@ -1,0 +1,29 @@
+\section{1. Definición del problema}
+El proyecto consiste en desarrollar el clásico juego de Buscaminas asegurando una separación estricta entre el motor lógico del juego (Modelo) y la interfaz gráfica (Vista). El programa debe procesar las acciones del usuario (clics para descubrir casillas o colocar banderas) y responder aplicando las reglas tradicionales, incluyendo la expansión automática de casillas vacías y la validación de condiciones de victoria o derrota.
+
+\section{2. Arsenal}
+Elegimos \textbf{Python} como nuestro lenguaje principal por su agilidad y su excelente manejo nativo de la Programación Orientada a Objetos. Aunque el equipo tiene experiencia previa con Java y C++, queríamos evitar la sobrecarga de configurar motores gráficos pesados como JavaFX. Python nos incluye \texttt{Tkinter} desde su instalación base, lo cual nos permitió levantar una interfaz gráfica limpia e intuitiva en muy poco tiempo, dejándonos espacio para enfocarnos en lo que realmente evalúa el proyecto: una buena arquitectura y la correcta aplicación de patrones de diseño.
+
+\section{3. Análisis del problema}
+Identificamos que el mayor reto lógico no era simplemente acomodar minas, sino gestionar los estados cruzados de las casillas y la recursión en la expansión automática. 
+\begin{itemize}
+    \item \textbf{Supuestos y casos límite:} Controlar los bordes de la matriz (para que el algoritmo de búsqueda de vecinos no lance un error de índice fuera de rango) y garantizar que la generación aleatoria de minas jamás coloque dos minas en la misma coordenada.
+    \item \textbf{Requisito Arquitectónico:} El modelo matemático de la matriz debe ser ciego; es decir, no debe tener ni idea de que existe una pantalla o un botón dibujado.
+\end{itemize}
+
+\section{4. Patrones de Diseño}
+Para resolver las limitantes arquitectónicas y cumplir con la separación MVC, aplicamos los siguientes patrones:
+\begin{itemize}
+    \item \textbf{Factory (Fábrica):} Lo utilizamos para encapsular la creación de los tableros. En lugar de llenar nuestra clase principal de condiciones lógicas para saber de qué tamaño hacer la matriz, creamos la clase \texttt{TableroFactory}. Si el usuario elige la dificultad "Medio", la fábrica se encarga internamente de construir y devolver un tablero ya dimensionado a 16x16 con sus 40 minas distribuidas al azar. Esto limpia nuestro código y nos permite agregar nuevas dificultades en el futuro sin modificar la lógica base.
+    
+    \item \textbf{Observer (Observador):} Este patrón fue clave para lograr el Modelo-Vista-Controlador. El motor del juego (Modelo) se encarga de calcular la expansión en cascada cuando el usuario toca una casilla vacía, pero como el Modelo tiene prohibido tocar la interfaz, implementamos el patrón Observer. Así, la interfaz (Vista) se "suscribe" a los cambios del tablero. Cuando el motor actualiza los estados de varias casillas a la vez, simplemente emite una notificación general, y la Vista, al escucharla, actualiza los botones correspondientes en la pantalla de forma automática.
+\end{itemize}
+
+\section{5. Diagrama de Clases (Arquitectura MVC)}
+A continuación se presenta el diseño estructurado de nuestra solución, donde se aprecia la clara división entre la lógica de datos, la gestión de la ventana visual y los patrones implementados:
+
+\begin{center}
+    % Asegúrate de tener \usepackage{graphicx} al inicio de tu documento
+    \includegraphics[width=\textwidth]{diagrama.png}
+    \captionof{figure}{Diagrama de clases mostrando separación MVC, Observer y Factory.}
+\end{center}
