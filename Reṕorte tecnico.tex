@@ -1,0 +1,46 @@
+\documentclass[11pt, a4paper]{article}
+\usepackage[a4paper, margin=2.5cm]{geometry}
+\usepackage{fontspec}
+\usepackage[spanish, english, bidi=basic, provide=*]{babel}
+\babelprovide[import, onchar=ids fonts]{spanish}
+\babelfont{rm}{Noto Sans}
+\usepackage{enumitem}
+\setlist[itemize]{label=-}
+
+\begin{document}
+
+\section*{Propuesta de Arquitectura: Proyecto Buscaminas}
+
+Miren chicos, la verdad mi idea es que yo opino que la idea de Héctor está bastante bien. Yo opino que esta idea es bastante buena, lo consulté en los diagramas, digo, en los patrones de diseño que hemos hecho y también en el este documento nos pide que usemos MVC y los patrones. Solo yo creo que necesitamos transformarlo de forma de una buena forma. Yo sugiero que hagamos tres bloques claros, cuales son los siguientes: modelo, vista y controlador.
+
+\subsection*{El Patrón MVC (Modelo - Vista - Controlador)}
+
+Para cumplir con los requisitos del proyecto, el código se dividirá estrictamente en estos tres bloques:
+
+\begin{itemize}
+    \item \textbf{Modelo:} Es el cerebro matemático del juego. Aquí vive la matriz, se generan las minas al azar, se cuentan los vecinos y se ejecuta la regla de expansión en cascada. El Modelo es ciego: no sabe que existe una pantalla, ni botones, ni ratón.
+    \item \textbf{Vista:} Es la cara visual del juego. Se encarga únicamente de dibujar la ventana, colocar los botones usando Tkinter y mostrar el cronómetro. La Vista es "tonta": no sabe las reglas del Buscaminas, solo dibuja lo que le ordenan y avisa cuando el usuario hace clic.
+    \item \textbf{Controlador:} Es el puente de comunicación. Escucha los clics que el usuario hace en la Vista, le avisa al Modelo para que haga los cálculos matemáticos, y luego le da instrucciones a la Vista sobre qué dibujar (por ejemplo, pintar un número 2 o dibujar una bandera).
+\end{itemize}
+
+\subsection*{Explicación de las Clases del Diagrama}
+
+A continuación se detalla para qué sirve cada componente de nuestro diagrama de clases:
+
+\begin{itemize}
+    \item \textbf{EstadoCasilla (Enum):} Una estructura de control estricta que asegura que una casilla solo pueda estar en uno de tres estados válidos: \textit{CUBIERTA}, \textit{DESCUBIERTA} o \textit{CON\_BANDERA}.
+    
+    \item \textbf{Casilla (Modelo):} Representa un solo cuadrito del tablero. Conoce sus propias coordenadas (fila y columna), sabe si esconde una mina, sabe cuántas minas hay a su alrededor y conoce su estado actual.
+    
+    \item \textbf{Tablero (Modelo):} Maneja la lista de listas (matriz) que contiene a todas las \textit{Casillas}. Aquí se implementa la lógica central: la distribución aleatoria de las minas al iniciar y el algoritmo recursivo que destapa los vecinos vacíos de forma automática.
+    
+    \item \textbf{TableroFactory (Patrón Factory):} En lugar de programar la dificultad a mano en el juego, esta "fábrica" recibe una instrucción ("Fácil", "Medio" o "Difícil") y se encarga de construir y entregarnos un objeto \textit{Tablero} con las filas, columnas y número de minas exactas que dictan las reglas.
+    
+    \item \textbf{VentanaBuscaminas (Vista):} La clase responsable de la interfaz gráfica. Contiene la matriz de botones visuales y métodos simples para cambiar su apariencia (poner colores, texto o iconos).
+    
+    \item \textbf{Temporizador:} Una clase auxiliar que cuenta los segundos transcurridos desde el primer clic hasta que se detecta la victoria o derrota.
+    
+    \item \textbf{JuegoControlador (Controlador / Patrón Observer):} Es el director de orquesta. Une al Tablero con la Ventana. Implementa la lógica del patrón \textit{Observer}: cuando el Tablero le avisa que una casilla cambió su estado a \textit{DESCUBIERTA}, el Controlador reacciona inmediatamente ordenándole a la VentanaBuscaminas que actualice ese botón específico en la pantalla.
+\end{itemize}
+
+\end{document}
