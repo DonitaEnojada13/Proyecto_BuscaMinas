@@ -26,4 +26,37 @@ A continuación se presenta el diseño estructurado de nuestra solución, donde 
     % Asegúrate de tener \usepackage{graphicx} al inicio de tu documento
     \includegraphics[width=\textwidth]{diagrama.png}
     \captionof{figure}{Diagrama de clases mostrando separación MVC, Observer y Factory.}
+
+    \section{6. Diccionario de Clases y Métodos}
+
+Para evitar ambigüedades durante la codificación, a continuación se detalla la responsabilidad de las clases principales y el propósito de sus métodos más importantes:
+
+\subsection{Modelo (La lógica interna)}
+\begin{itemize}
+    \item \textbf{Enums (EstadoCasilla, Dificultad, EstadoPartida):} Sustituyen el uso de textos y booleanos sueltos para evitar estados inválidos. Garantizan que una casilla solo pueda estar Cubierta, Descubierta o Con Bandera; y que la partida solo pueda estar En Curso, Ganada o Perdida.
+    \item \textbf{Casilla:} Objeto contenedor. Guarda sus propias coordenadas (fila, columna) para facilitar su actualización en la interfaz gráfica, además de llevar el conteo de sus minas vecinas.
+    \item \textbf{Tablero:} El motor matemático.
+    \begin{itemize}
+        \item \texttt{generar\_minas()}: Se ejecuta una sola vez al instanciar el tablero. Reparte aleatoriamente las minas sin repetirlas.
+        \item \texttt{calcular\_vecinos()}: Recorre el tablero una vez colocadas las minas para asignarle a cada casilla segura el número que se mostrará en pantalla.
+        \item \texttt{abrir\_casilla(fila, columna)}: Contiene la lógica de recursión. Si la casilla está vacía (0 vecinas), descubre en cascada a todos sus vecinos seguros.
+        \item \texttt{verificar\_tablero()}: Evalúa si el jugador tocó una mina o si ya despejó todas las casillas seguras, devolviendo el estado de la partida actualizado.
+    \end{itemize}
+    \item \textbf{TableroFactory:} Recibe un nivel de dificultad y construye un objeto \texttt{Tablero} con las filas, columnas y minas exactas dictadas por las reglas, aislándonos de la complejidad de su creación.
+\end{itemize}
+
+\subsection{Controlador (El puente)}
+\begin{itemize}
+    \item \textbf{JuegoControlador:} Intermediario entre lo que el usuario ve y lo que el motor procesa.
+    \begin{itemize}
+        \item \texttt{manejar\_clic\_izquierdo()}: Revisa si es el primer movimiento del juego para iniciar el \texttt{Temporizador}. Luego, le pasa la coordenada al modelo y actualiza la vista. Si la partida cambia a Perdida o Ganada, bloquea futuros clics.
+        \item \texttt{reiniciar\_juego()}: Método de reseteo. Detiene el reloj, limpia la pantalla visual y solicita a la fábrica un tablero completamente nuevo para iniciar otra partida.
+    \end{itemize}
+\end{itemize}
+
+\subsection{Vista (La interfaz gráfica)}
+\begin{itemize}
+    \item \textbf{VentanaBuscaminas:} Clase dedicada 100\% a \texttt{Tkinter}. Sus métodos \texttt{dibujar\_tablero()} y \texttt{actualizar\_casilla()} solo se encargan de pintar botones, cambiar colores y colocar imágenes (banderas o números). No realiza ningún cálculo lógico.
+\end{itemize}
+
 \end{center}
