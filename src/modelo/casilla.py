@@ -1,14 +1,4 @@
-from enum import Enum
-
-class EstadoCasilla(Enum):
-    """
-    Empezaremos definiendo los tres estados estrictos posibles en los que puede estar una casilla.
-    """
-    CUBIERTA = 1
-    DESCUBIERTA = 2
-    CON_BANDERA = 3
-
-
+from src.modelo.enums import EstadoCasilla
 class Casilla:
     """
     Representa una celda individual dentro del tablero del Buscaminas.
