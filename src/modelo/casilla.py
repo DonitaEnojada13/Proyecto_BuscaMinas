@@ -8,10 +8,16 @@ class Casilla:
     """
     
     def __init__(self, fila: int, columna: int):
+
+        # Validacion, creo que si modificaos el controlador, esto se puede
+        # quitar despues
+        if fila < 0 or columna < 0:
+            raise ValueError("La coordenada no puede ser negativa")
+        
         # Atributos de posición (útiles para la interfaz y la expansión)
         self.fila: int = fila
-        self.columna: int = columna
-        
+        self.columna: int = columna        
+
         # Atributos de contenido
         self.tiene_mina: bool = False
         self.minas_vecinas: int = 0
@@ -23,6 +29,20 @@ class Casilla:
         if self.estado == EstadoCasilla.CUBIERTA:
             self.estado = EstadoCasilla.DESCUBIERTA
 
+    def cambiar_bandera(self):
+        if self.estado == EstadoCasilla.CUBIERTA:
+            self.estado = EstadoCasilla.CON_BANDERA
+
+        elif self.estado == EstadoCasilla.CON_BANDERA:
+            self.estado = EstadoCasilla.CUBIERTA
+
+    def poner_mina(self):
+        if self.tiene_mina is False:
+            self.tiene_mina = True
+
+
+        
+
 if __name__ == '__main__':
     print("--- Iniciando pruebas rapidas de Casilla ---")
     
@@ -30,10 +50,16 @@ if __name__ == '__main__':
     print(f"Coordenadas fil,col: {mi_casilla.fila}, {mi_casilla.columna}")
     print(f"Estado inicial: {mi_casilla.estado}")
     
-    mi_casilla.descubrir()
-    print(f"Estado tras descubrir(): {mi_casilla.estado}")
+    mi_casilla.cambiar_bandera()
+    print(f"Estado tras cambio de bandera: {mi_casilla.estado}")
     
     mi_casilla.descubrir()
-    print(f"Estado tras doble descubrir(): {mi_casilla.estado}")
-    
+    print(f"Estado tras descubrir() con bandera: {mi_casilla.estado}")
+
+    mi_casilla.cambiar_bandera()
+    print(f"Estado tras cambio de bandera: {mi_casilla.estado}")
+
+    mi_casilla.descubrir()
+    print(f"Estado tras descubrir sin bandera: {mi_casilla.estado}")
+
     print("--- Fin de las pruebas ---")
