@@ -40,9 +40,13 @@ class Casilla:
         if self.tiene_mina is False:
             self.tiene_mina = True
 
-
+    def actualizar_minas(self):
+        if self.minas_vecinas >= 8:
+             raise ValueError("No puede tener mas de ocho minas")
+         
+        self.minas_vecinas += 1
+            
         
-
 if __name__ == '__main__':
     print("--- Iniciando pruebas rapidas de Casilla ---")
     
