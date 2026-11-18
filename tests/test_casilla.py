@@ -93,3 +93,31 @@ def test_poner_mina_casilla(casilla_p):
 
     assert casilla_p.tiene_mina is True
 
+def test_aumentar_cantidad_minas(casilla_p):
+    """
+    TEST
+    Caso donde aumentamos la cantidad de minas circundantes
+    """
+    casilla_p.actualizar_minas()
+
+    assert casilla_p.minas_vecinas == 1
+
+def test_superar_mas_de_ocho_minas(casilla_p):
+    """
+    TEST
+    Verificamos que no se excedan mas de ocho minas
+    """
+    # Un ciclo para actualizar 8 veces la mina
+    for _ in range(8):
+        casilla_p.actualizar_minas()
+
+        
+    with pytest.raises(ValueError) as info_error:
+        casilla_p.actualizar_minas()
+        
+    assert "No puede tener mas de ocho minas" in str(info_error.value)
+
+
+
+
+    
