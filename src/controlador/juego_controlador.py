@@ -1,34 +1,6 @@
-import time
 from src.modelo.tablero_factory import TableroFactory
-# Importamos todo directamente del nuevo archivo enums.py para evitar problemas de acomplamiento
+from src.modelo.temporizador import Temporizador
 from src.modelo.enums import Dificultad, EstadoPartida, EstadoCasilla
-class Temporizador:
-    """Maneja el tiempo de la partida en segundos."""
-    def __init__(self):
-        self.inicio: float = 0
-        self.corriendo: bool = False
-        self.segundos_transcurridos: int = 0
-
-    def iniciar(self) -> None:
-        self.inicio = time.time()
-        self.corriendo = True
-
-    def detener(self) -> None:
-        if self.corriendo:
-            self.segundos_transcurridos = int(time.time() - self.inicio)
-            self.corriendo = False
-
-    def reiniciar(self) -> None:
-        self.inicio = 0
-        self.segundos_transcurridos = 0
-        self.corriendo = False
-
-    def obtener_tiempo(self) -> int:
-        if self.corriendo:
-            return int(time.time() - self.inicio)
-        return self.segundos_transcurridos
-
-
 class JuegoControlador:
     """
     El cerebro central (Controlador) en la arquitectura MVC.
