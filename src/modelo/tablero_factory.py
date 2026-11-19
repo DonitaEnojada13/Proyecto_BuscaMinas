@@ -23,4 +23,4 @@ class TableroFactory:
             return Tablero(filas=16, columnas=30, minas_totales=99)
             
         else:
-            raise ValueError("Nivel de dificultad no soportado.")
+            raise ValueError("Nivel de dificultad no soportado")
