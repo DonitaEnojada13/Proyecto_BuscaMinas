@@ -11,6 +11,14 @@ class Tablero:
     """
 
     def __init__(self, filas: int, columnas: int, minas_totales: int):
+
+        # Guarda para negativos
+        if filas <= 0 or columnas <= 0:
+            raise ValueError("Dimensiones invalidas del tablero")
+        # Guarda para minas
+        if minas_totales <= 0 or minas_totales >= filas * columnas:
+            raise ValueError("Numero incorrecto de minas")
+        
         self.filas: int = filas
         self.columnas: int = columnas
         self.minas_totales: int = minas_totales
@@ -36,6 +44,10 @@ class Tablero:
         Coloca las minas al azar asegurando que no se repitan en la misma coordenada.
         Usa random.sample para evitar ciclos infinitos y garantizar eficiencia O(N).
         """
+        # Verificamos que no haya minas para no aumentarlas
+        if any(casilla.tiene_mina for fila in self.casillas for casilla in fila):
+            return
+        
         todas_las_coordenadas = [
             (f, c) for f in range(self.filas) for c in range(self.columnas)
         ]
