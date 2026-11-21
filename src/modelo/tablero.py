@@ -1,16 +1,25 @@
 import random
 from typing import List
+from collections.abc import Iterable, Iterator
+from src.modelo.iterador_tablero import IteradorTablero
 from src.modelo.enums import EstadoPartida, EstadoCasilla
 from src.modelo.casilla import Casilla
 
-
-class Tablero:
+class Tablero(Iterable[Casilla]):
     """
     Motor matemático del juego. Maneja la matriz de casillas,
     la distribución de minas y la lógica de expansión de vecinos.
     """
 
     def __init__(self, filas: int, columnas: int, minas_totales: int):
+
+        # Guarda para negativos
+        if filas <= 0 or columnas <= 0:
+            raise ValueError("Dimensiones invalidas del tablero")
+        # Guarda para minas
+        if minas_totales <= 0 or minas_totales >= filas * columnas:
+            raise ValueError("Numero incorrecto de minas")
+        
         self.filas: int = filas
         self.columnas: int = columnas
         self.minas_totales: int = minas_totales
@@ -19,6 +28,10 @@ class Tablero:
         # Matriz bidimensional de objetos Casilla con acceso directo O(1)
         self.casillas: List[List[Casilla]] = self._crear_matriz_vacia()
 
+    def __iter__(self) -> Iterator[Casilla]:
+        return IteradorTablero(self)
+
+    
     def _crear_matriz_vacia(self) -> List[List[Casilla]]:
         """
         Crea la cuadrícula inicial llena de objetos Casilla sin minas.
@@ -36,14 +49,15 @@ class Tablero:
         Coloca las minas al azar asegurando que no se repitan en la misma coordenada.
         Usa random.sample para evitar ciclos infinitos y garantizar eficiencia O(N).
         """
-        todas_las_coordenadas = [
-            (f, c) for f in range(self.filas) for c in range(self.columnas)
-        ]
-        coordenadas_minas = random.sample(todas_las_coordenadas, self.minas_totales)
+        # Verificamos que no haya minas para no aumentarlas
+        if any(casilla.tiene_mina for casilla in self):
+            return
+        
+        casillas_con_mina = random.sample(list(self), self.minas_totales)
 
-        for f, c in coordenadas_minas:
-            self.casillas[f][c].poner_mina()
-
+        for casilla in casillas_con_mina:
+            casilla.poner_mina()
+        
     def calcular_vecinos(self) -> None:
         """
         Recorre el tablero para asignarle a cada casilla segura el número
@@ -55,23 +69,20 @@ class Tablero:
             (1, -1),  (1, 0),  (1, 1),
         ]
 
-        for f in range(self.filas):
-            for c in range(self.columnas):
-                casilla_actual = self.casillas[f][c]
+        for casilla_actual in self:
+            if casilla_actual.tiene_mina:
+                continue
+            
+            casilla_actual.minas_vecinas = 0
 
-                if casilla_actual.tiene_mina:
-                    continue
+            for df, dc in direcciones:
+                vecino_f = casilla_actual.fila + df
+                vecino_c = casilla_actual.columna + dc
 
-                casilla_actual.minas_vecinas = 0
-
-                for df, dc in direcciones:
-                    vecino_f = f + df
-                    vecino_c = c + dc
-
-                    if 0 <= vecino_f < self.filas and 0 <= vecino_c < self.columnas:
-                        if self.casillas[vecino_f][vecino_c].tiene_mina:
-                            casilla_actual.actualizar_minas()
-
+                if 0 <= vecino_f < self.filas and 0 <= vecino_c < self.columnas:
+                    if self.casillas[vecino_f][vecino_c].tiene_mina:
+                        casilla_actual.actualizar_minas()
+                
     def abrir_casilla(self, fila: int, columna: int) -> None:
         """
         Descubre la casilla indicada. Si no tiene minas vecinas, ejecuta
@@ -131,12 +142,10 @@ class Tablero:
         casillas_seguras_totales = (self.filas * self.columnas) - self.minas_totales
         casillas_seguras_descubiertas = 0
 
-        for f in range(self.filas):
-            for c in range(self.columnas):
-                casilla = self.casillas[f][c]
-                if not casilla.tiene_mina and casilla.estado == EstadoCasilla.DESCUBIERTA:
-                    casillas_seguras_descubiertas += 1
-
+        for casilla in self:
+            if not casilla.tiene_mina and casilla.estado == EstadoCasilla.DESCUBIERTA:
+                casillas_seguras_descubiertas += 1
+        
         if casillas_seguras_descubiertas == casillas_seguras_totales:
             self.estado_actual = EstadoPartida.GANADA
 
