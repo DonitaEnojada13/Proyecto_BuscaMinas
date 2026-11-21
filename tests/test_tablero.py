@@ -53,11 +53,29 @@ def test_creacion_invalida_tablero(filas, columnas, minas_totales):
     with pytest.raises(ValueError) as info_error:
         Tablero(filas, columnas, minas_totales)
 
+@pytest.fixture
+def tablero_i():
+    return Tablero(2, 3, 1)
+def test_iterador_tablero(tablero_i):
 
+    pruebas = [(0, 0), (0, 1), (0, 2),
+              (1, 0), (1, 1), (1, 2)]
+    obtenidas = []
+    for casilla in tablero_i:
+        obtenidas.append((casilla.fila, casilla.columna))
+
+    assert pruebas == obtenidas
+
+    obtenidas_2 = []
+    for casilla in tablero_i:
+        obtenidas_2.append((casilla.fila, casilla.columna))
+
+    assert obtenidas_2 == pruebas
+
+        
 @pytest.fixture
 def tablero_p():
     return Tablero(9, 9, 10)
-
 def test_generacion_de_minas(tablero_p):
     """
     TEST
@@ -72,7 +90,6 @@ def test_generacion_de_minas(tablero_p):
             if casilla.tiene_mina:
                 minas_prueba += 1
     assert minas_prueba == tablero_p.minas_totales
-
 def test_doble_llamada_generar_minas(tablero_p):
     """
     TEST
