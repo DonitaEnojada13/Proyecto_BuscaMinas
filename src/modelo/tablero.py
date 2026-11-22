@@ -89,9 +89,12 @@ class Tablero(Iterable[Casilla]):
         la expansión en cascada con una pila (stack) para evitar errores
         de límite de recursión en tableros grandes.
         """
-        if not (0 <= fila < self.filas and 0 <= columna < self.columnas):
+        if self.estado_actual != EstadoPartida.EN_CURSO:
             return
-
+        
+        if not (0 <= fila < self.filas and 0 <= columna < self.columnas):
+            raise IndexError(f"Coordenadas ({fila}, {columna}) fuera de los limites del tablero")
+        
         casilla = self.casillas[fila][columna]
 
         if casilla.estado != EstadoCasilla.CUBIERTA:
@@ -125,11 +128,16 @@ class Tablero(Iterable[Casilla]):
                             if vecino.minas_vecinas == 0:
                                 pila.append((vf, vc))
 
+        self.verificar_tablero()
+
     def poner_bandera(self, fila: int, columna: int) -> None:
         """Alterna el estado de la casilla entre CUBIERTA y CON_BANDERA."""
         if not (0 <= fila < self.filas and 0 <= columna < self.columnas):
+            raise IndexError(f"Coordenadas ({fila}, {columna}) fuera de los limites del tablero")
+        
+        if self.estado_actual != EstadoPartida.EN_CURSO:
             return
-
+        
         self.casillas[fila][columna].cambiar_bandera()
 
     def verificar_tablero(self) -> EstadoPartida:
