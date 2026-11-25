@@ -161,9 +161,45 @@ class VentanaBuscaminas:
             else:
                 boton.config(text="", bg="#ededed", relief=tk.SUNKEN)
 
+    def revelar_minas(self, casillas: List[List[Casilla]]) -> None:
+        """Revela las minas y marca las banderas equivocadas al perder."""
+
+        for fila in casillas:
+            for casilla in fila:
+                boton = self.botones[casilla.fila][casilla.columna]
+
+                if casilla.tiene_mina:
+                    if casilla.estado == EstadoCasilla.DESCUBIERTA:
+                        color = "#ff4d4d"  # Mina que provocó la derrota
+                    else:
+                        color = "#ffd6d6"  # Otras minas
+
+                    boton.config(
+                        text="✹",
+                        bg=color, #Cambia el color de fondo del botón.
+                        fg="black", #Hace que el símbolo se dibuje en negro.
+                        relief=tk.SUNKEN #Da al botón un aspecto hundido o presionado.
+                    )
+
+                elif casilla.estado == EstadoCasilla.CON_BANDERA:
+                    boton.config(
+                        text="✕",
+                        bg="#ffe7a3",
+                        fg="#a60000",
+                        relief=tk.SUNKEN
+                    )
+
     def mostrar_derrota(self) -> None:
-        """Muestra el aviso de derrota al pisar una mina."""
-        messagebox.showinfo("Fin del juego", "¡Pisaste una mina! Has perdido la partida.")
+        """Revela las minas y muestra el aviso de derrota."""
+
+        if self.controlador is not None and self.controlador.modelo is not None:
+            self.revelar_minas(self.controlador.modelo.casillas)
+            self.root.update_idletasks()
+
+        messagebox.showinfo(
+            "Fin del juego",
+            "¡Pisaste una mina! Has perdido la partida."
+        )
 
     def mostrar_victoria(self) -> None:
         """Muestra el aviso de victoria con el tiempo final."""
