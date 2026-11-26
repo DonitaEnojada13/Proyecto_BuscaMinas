@@ -36,5 +36,3 @@ class IteradorTablero(Iterator[Casilla]):
             self._fila += 1
 
         return casilla_actual
-    
-        

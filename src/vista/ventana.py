@@ -74,6 +74,12 @@ class VentanaBuscaminas:
             command=self._al_reiniciar,
         ).pack(side=tk.LEFT, padx=12)
 
+        tk.Button(#Botón necesario para salir del juego sin usar Ctrl + C en terminal
+            self.frame_superior,
+            text="Salir",
+            command=self._al_salir,
+        ).pack(side=tk.LEFT, padx=2)
+
         self.etiqueta_tiempo = tk.Label(
             self.frame_superior,
             text="Tiempo: 0 s",
@@ -96,6 +102,10 @@ class VentanaBuscaminas:
     def _al_clic_derecho(self, fila: int, columna: int) -> None:
         if self.controlador:
             self.controlador.manejar_clic_derecho(fila, columna)
+
+    def _al_salir(self) -> None: #Para que termine la app
+        """Cierra la aplicación gráfica de forma limpia."""
+        self.root.destroy()
 
     def _actualizar_reloj(self) -> None:
         """Refresca el cronómetro en pantalla cada medio segundo."""
