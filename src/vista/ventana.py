@@ -107,6 +107,18 @@ class VentanaBuscaminas:
         """Cierra la aplicación gráfica de forma limpia."""
         self.root.destroy()
 
+    def centrar_ventana(self) -> None:  #Centramos la ventana
+        """Centra la ventana principal en la pantalla."""
+        self.root.update_idletasks()
+        ancho = self.root.winfo_width()
+        alto = self.root.winfo_height()
+        ancho_pantalla = self.root.winfo_screenwidth()
+        alto_pantalla = self.root.winfo_screenheight()
+
+        x = (ancho_pantalla // 2) - (ancho // 2)
+        y = (alto_pantalla // 2) - (alto // 2)
+        self.root.geometry(f"+{x}+{y}")
+
     def _actualizar_reloj(self) -> None:
         """Refresca el cronómetro en pantalla cada medio segundo."""
         if self.controlador:
@@ -146,6 +158,8 @@ class VentanaBuscaminas:
                 boton.grid(row=f, column=c)
                 fila_botones.append(boton)
             self.botones.append(fila_botones)
+
+            self.centrar_ventana() #centramos la ventana
 
     def actualizar_casilla(self, casilla: Casilla) -> None:
         """Actualiza el aspecto visual de un botón según el estado actual de su Casilla."""
