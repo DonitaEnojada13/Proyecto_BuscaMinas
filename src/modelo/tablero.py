@@ -4,8 +4,9 @@ from collections.abc import Iterable, Iterator
 from src.modelo.iterador_tablero import IteradorTablero
 from src.modelo.enums import EstadoPartida, EstadoCasilla
 from src.modelo.casilla import Casilla
+from src.modelo.observer import TableroSubject #Mod. para adaptar Observer
 
-class Tablero(Iterable[Casilla]):
+class Tablero(Iterable[Casilla], TableroSubject):
     """
     Motor matemático del juego. Maneja la matriz de casillas,
     la distribución de minas y la lógica de expansión de vecinos.
@@ -27,6 +28,8 @@ class Tablero(Iterable[Casilla]):
 
         # Matriz bidimensional de objetos Casilla con acceso directo O(1)
         self.casillas: List[List[Casilla]] = self._crear_matriz_vacia()
+
+        TableroSubject.__init__(self) #Mod. para adaptar Observer
 
     def __iter__(self) -> Iterator[Casilla]:
         return IteradorTablero(self)
@@ -104,6 +107,7 @@ class Tablero(Iterable[Casilla]):
 
         if casilla.tiene_mina:
             self.estado_actual = EstadoPartida.PERDIDA
+            self.doNotify() #Mod. para adaptar Observer
             return
 
         if casilla.minas_vecinas == 0:
@@ -129,6 +133,7 @@ class Tablero(Iterable[Casilla]):
                                 pila.append((vf, vc))
 
         self.verificar_tablero()
+        self.doNotify() #Mod. para adaptar Observer
 
     def poner_bandera(self, fila: int, columna: int) -> None:
         """Alterna el estado de la casilla entre CUBIERTA y CON_BANDERA."""
@@ -139,6 +144,7 @@ class Tablero(Iterable[Casilla]):
             return
         
         self.casillas[fila][columna].cambiar_bandera()
+        self.doNotify() #Mod. para adaptar Observer
 
     def verificar_tablero(self) -> EstadoPartida:
         """
