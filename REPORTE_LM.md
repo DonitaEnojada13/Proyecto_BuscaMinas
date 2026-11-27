@@ -4,7 +4,8 @@
 ## Modelo usado: Gemini.
 
 ## Razón de uso general: 
-Utilizamos a Gemini como un "traductor arquitectónico". En lugar de pedirle que escribiera el código funcional del juego, le presentamos nuestra lógica base (pensada desde nuestra experiencia en Java) para que nos ayudara a mapearla hacia las mejores prácticas y sintaxis de Python.
+Utilizamos a Gemini como un "traductor arquitectónico". En lugar de pedirle que escribiera el código funcional del juego, le presentamos nuestra lógica base (pensada desde nuestra experiencia en Java) para que nos ayudara a mapearla hacia las mejores prácticas y sintaxis de Python, asímismo este modelo fue usado también para poder
+aprender y comprender las prácticas y reglas necesarias para poder hacer uso de dicho lenguaje.
 
 ---
 
@@ -20,3 +21,21 @@ Utilizamos a Gemini como un "traductor arquitectónico". En lugar de pedirle que
 * **Prompt utilizado:** "Yo había pensado en hacer la colocación de minas aleatoria usando algo como punto random... Y para los clics hacer una lista de arreglos para identificar cuál ya se usó y no pueda volver a dar clic ahí."
 * **¿Por qué decidimos usar esta herramienta?:** Para pulir nuestra lógica matemática de matrices antes de empezar a programar, validando si el uso de listas en Python nos daría la misma eficiencia de acceso directo que los arreglos en Java.
 * **Qué parte de la respuesta aceptamos tal cual:** La implementación de una clase tipo `Enum` para los tres estados exactos de una casilla (Cubierta, Descubierta, Con Bandera), eliminando el uso de booleanos sueltos que generaban ambigüedad. También en equipi desarollamos la estructura base para el patrón `TableroFactory` para manejar las dificultades.
+
+### Caso 3: Conexión de JuegoControlador como Observador
+* **Prompt utilizado:** Actualización de JuegoControlador para que implemente TableroObserver y reaccione mediante doUpdate en lugar de llamar manualmente a _sincronizar_vista() tras cada clic.
+
+* **¿Por qué decidimos usar esta herramienta?:** Para desacoplar el flujo de los manejadores de clic (manejar_clic_izquierdo y manejar_clic_derecho) de la actualización visual directa, dejando que el cambio en el modelo dispare la sincronización.
+
+* **Qué parte de la respuesta aceptamos tal cual:** Registrar el controlador con self.modelo.addObserver(self) en iniciar_juego, validar if tablero is not self.modelo: return dentro de doUpdate y delegar la actualización a _sincronizar_vista().
+
+* **Qué parte corregimos o descartamos y por qué:** Conservamos intacta la lógica existente de _sincronizar_vista() (actualización de botones, detención del reloj y avisos de victoria o derrota) y solo retiramos las llamadas manuales duplicadas tras los clics.
+
+### Caso 4: Error detectado en observer.py (IndentationError) y Pruebas con pytest
+* **Prompt utilizado:** Salida de consola con IndentationError: expected an indented block after function definition on line 20 al ejecutar python -m src.main, y solicitud para instalar y correr pytest.
+
+* **¿Por qué decidimos usar esta herramienta?:** Para diagnosticar rápido un error de sintaxis introducido al editar src/modelo/observer.py y verificar con pruebas unitarias que el patrón Observer funcionara junto con el resto del motor.
+
+* **Qué parte de la respuesta aceptamos tal cual:** La instalación de pytest y la ejecución de la suite de pruebas (pytest), donde pasaron las 70 pruebas del proyecto incluyendo tests/test_observer.py.
+
+* **Qué parte corregimos o descartamos y por qué (fallo del modelo / edición manual):** Al editar src/modelo/observer.py se borró una línea dentro del método abstracto doUpdate de TableroObserver, dejando la clase siguiente sin bloque indentado previo. Lo detectamos al correr python -m src.main y lo corregimos restaurando la indentación y el cuerpo del método antes de reanudar las pruebas.
