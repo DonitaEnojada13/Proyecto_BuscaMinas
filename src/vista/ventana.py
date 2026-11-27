@@ -267,7 +267,7 @@ class VentanaBuscaminas:
         ).pack(side=tk.RIGHT, padx=2)
 
         self.etiqueta_tiempo = tk.Label(
-            self.frame_superior,
+            self.frame_juego,
             text="Tiempo: 0 s",
             font=("Courier", 13, "bold"),
             bg=self.BG_RELOJ,
@@ -275,7 +275,7 @@ class VentanaBuscaminas:
             padx=12,
             pady=6,
         )
-        self.etiqueta_tiempo.pack(side=tk.RIGHT)
+        self.etiqueta_tiempo.pack(anchor=tk.E, padx=14, pady=(6, 0))
 
         self.contenedor_tablero = tk.Frame(
             self.frame_juego,
