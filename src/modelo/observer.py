@@ -17,8 +17,9 @@ class TableroObserver(ABC):
     #Interfaz abstracta para observadores de cambios en un tablero.
 
     @abstractmethod
-    def doUpdate(self, tablero: "Tablero") -> None:
+    def doUpdate(self, tablero: "Tablero") -> None: 
         #Recibe la notificación cuando cambia el estado del tablero.
+        pass
 
 
 class TableroSubject:

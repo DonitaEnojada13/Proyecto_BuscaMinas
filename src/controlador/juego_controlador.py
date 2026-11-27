@@ -1,7 +1,9 @@
 from src.modelo.tablero_factory import TableroFactory
 from src.modelo.temporizador import Temporizador
 from src.modelo.enums import Dificultad, EstadoPartida, EstadoCasilla
-class JuegoControlador:
+from src.modelo.observer import TableroObserver, TableroSubject
+
+class JuegoControlador(TableroObserver):
     """
     El cerebro central (Controlador) en la arquitectura MVC.
     Recibe las interacciones del usuario, actualiza el Modelo y notifica a la Vista.
@@ -18,12 +20,19 @@ class JuegoControlador:
         self.nivel_actual = nivel
         # Usamos el patrón Factory para crear el tablero
         self.modelo = TableroFactory.crear_tablero(nivel)
+        self.modelo.addObserver(self)
         
         self.reloj.reiniciar()
         self.primer_movimiento_realizado = False
         
         # Le decimos a la vista que dibuje la cuadrícula de botones
         self.vista.dibujar_tablero(self.modelo.filas, self.modelo.columnas)
+
+    def doUpdate(self, tablero: TableroSubject) -> None:
+        #Reacciona cuando el tablero notifica un cambio de estado.
+        if tablero is not self.modelo:
+            return
+        self._sincronizar_vista()
 
     def reiniciar_juego(self) -> None:
         """Reinicia el juego en la misma dificultad actual."""
@@ -45,8 +54,7 @@ class JuegoControlador:
         # Le decimos al modelo matemático que abra la casilla
         self.modelo.abrir_casilla(fila, columna)
         
-        # Actualizamos la pantalla
-        self._sincronizar_vista()
+        #Se elimina la actualizacion pues ahora se usa el observer. -Carlos
 
     def manejar_clic_derecho(self, fila: int, columna: int) -> None:
         """Lógica al poner/quitar una bandera."""
@@ -54,7 +62,6 @@ class JuegoControlador:
             return
             
         self.modelo.poner_bandera(fila, columna)
-        self._sincronizar_vista()
 
     def _sincronizar_vista(self) -> None:
         """
