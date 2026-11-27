@@ -8,39 +8,55 @@ from src.modelo.enums import Dificultad, EstadoCasilla
 class VentanaBuscaminas:
     """
     Interfaz gráfica del juego (Vista) construida con Tkinter.
-    Se encarga únicamente de renderizar el tablero, el reloj y los controles,
-    delegando toda la lógica de eventos al JuegoControlador.
+    Integra menú principal, selector de dificultad y tablero adaptable,
+    delegando toda la lógica de negocio al JuegoControlador.
     """
 
+    # Paleta de colores (tema azul oscuro tipo arcade)
+    BG_FONDO: str = "#0f172a"          # Azul marino profundo
+    BG_PANEL: str = "#1e293b"          # Azul pizarra para encabezados y bordes
+    BG_RELOJ: str = "#020617"          # Fondo oscuro tipo marcador digital
+    FG_TITULO: str = "#f8fafc"         # Blanco hielo
+    FG_ACENTO: str = "#38bdf8"         # Azul cielo brillante
+
+    BG_CUBIERTA: str = "#2563eb"       # Azul vibrante para casillas sin abrir
+    BG_CUBIERTA_ACT: str = "#3b82f6"   # Azul claro al pasar/presionar
+    BG_BANDERA: str = "#1e3a8a"        # Azul profundo para resaltar la bandera
+    FG_BANDERA: str = "#facc15"        # Amarillo dorado brillante
+    BG_DESCUBIERTA: str = "#e2e8f0"    # Gris azulado muy claro para lectura limpia
+    BG_MINA: str = "#ef4444"           # Rojo vivo para minas detonadas
+
     COLORES_NUMEROS: Dict[int, str] = {
-        1: "#0000FF",  # Azul
-        2: "#008200",  # Verde
-        3: "#FF0000",  # Rojo
-        4: "#000084",  # Azul marino
-        5: "#840000",  # Rojo oscuro
-        6: "#008284",  # Turquesa
-        7: "#000000",  # Negro
-        8: "#808080",  # Gris
+        1: "#1d4ed8",  # Azul intenso
+        2: "#15803d",  # Verde esmeralda
+        3: "#dc2626",  # Rojo
+        4: "#4338ca",  # Índigo
+        5: "#991b1b",  # Rojo oscuro
+        6: "#0f766e",  # Turquesa oscuro
+        7: "#1e293b",  # Pizarra oscuro
+        8: "#475569",  # Gris acero
     }
 
     def __init__(self) -> None:
         self.root = tk.Tk()
         self.root.title("Buscaminas MVC")
-        self.root.resizable(False, False)
+        self.root.configure(bg=self.BG_FONDO)
+        self.root.resizable(True, True)
+        self.root.minsize(480, 480)
 
         self.controlador = None
         self.botones: List[List[tk.Button]] = []
+        self.frame_tablero = None
 
-        # Contenedores principales
-        self.frame_superior = tk.Frame(self.root, padx=10, pady=8)
-        self.frame_superior.pack(fill=tk.X)
+        # Construcción de las tres pantallas
+        self._crear_menu_principal()
+        self._crear_menu_dificultad()
+        self._crear_pantalla_juego()
 
-        self.frame_tablero = tk.Frame(self.root, padx=10, pady=10)
-        self.frame_tablero.pack()
+        # Arrancamos en el menú principal
+        self._mostrar_menu_principal()
 
-        self._crear_panel_superior()
-        self.root.bind("<F11>", lambda _e: self.alternar_pantalla_completa()) #teclas para funciones de pantalla completa
-        self.root.bind("<Escape>", lambda _e: self._salir_pantalla_completa())
+        self.root.bind("<Escape>", lambda _e: self._salir_pantalla_completa()) #teclas para funciones de pantalla completa
         self.root.bind("<f>", lambda _e: self.alternar_pantalla_completa())
         self.root.bind("<F>", lambda _e: self.alternar_pantalla_completa())
         self._actualizar_reloj()
@@ -49,40 +65,200 @@ class VentanaBuscaminas:
         """Vincula la vista con el controlador para evitar dependencias circulares."""
         self.controlador = controlador
 
-    def _crear_panel_superior(self) -> None:
-        """Construye los botones de dificultad, el botón de reinicio y el cronómetro."""
-        frame_dificultad = tk.Frame(self.frame_superior)
-        frame_dificultad.pack(side=tk.LEFT)
+    # ------------------------------------------------------------------
+    # Construcción de pantallas
+    # ------------------------------------------------------------------
+    def _crear_menu_principal(self) -> None:
+        """Construye la pantalla de inicio con opciones para jugar o salir."""
+        self.frame_menu = tk.Frame(self.root, bg=self.BG_FONDO)
+
+        for i in range(3):
+            self.frame_menu.grid_rowconfigure(i, weight=1, uniform="fila")
+            self.frame_menu.grid_columnconfigure(i, weight=1, uniform="col")
+
+        frame_titulo = tk.Frame(self.frame_menu, bg=self.BG_FONDO)
+        frame_titulo.grid(column=0, row=0, columnspan=3)
+
+        tk.Label(
+            frame_titulo,
+            text="BUSCAMINAS",
+            font=("Helvetica", 34, "bold"),
+            bg=self.BG_FONDO,
+            fg=self.FG_ACENTO,
+        ).pack()
+
+        tk.Label(
+            frame_titulo,
+            text="Edición MVC",
+            font=("Helvetica", 14, "bold"),
+            bg=self.BG_FONDO,
+            fg=self.FG_TITULO,
+        ).pack(pady=(4, 0))
+
+        frame_botones = tk.Frame(self.frame_menu, bg=self.BG_FONDO)
+        frame_botones.grid(column=1, row=1)
 
         tk.Button(
-            frame_dificultad,
-            text="Fácil",
-            command=lambda: self._cambiar_dificultad(Dificultad.FACIL),
-        ).pack(side=tk.LEFT, padx=2)
+            frame_botones,
+            text="Empezar juego",
+            width=20,
+            height=2,
+            font=("Helvetica", 14, "bold"),
+            bg="#2563eb",
+            fg="#ffffff",
+            activebackground="#1d4ed8",
+            activeforeground="#ffffff",
+            bd=0,
+            highlightthickness=0,
+            cursor="hand2",
+            command=self._mostrar_menu_dificultad,
+        ).pack(pady=14)
 
         tk.Button(
-            frame_dificultad,
-            text="Medio",
-            command=lambda: self._cambiar_dificultad(Dificultad.MEDIO),
-        ).pack(side=tk.LEFT, padx=2)
+            frame_botones,
+            text="Salir",
+            width=20,
+            height=2,
+            font=("Helvetica", 14, "bold"),
+            bg="#334155",
+            fg="#ffffff",
+            activebackground="#475569",
+            activeforeground="#ffffff",
+            bd=0,
+            highlightthickness=0,
+            cursor="hand2",
+            command=self.root.destroy,
+        ).pack(pady=14)
+
+    def _crear_menu_dificultad(self) -> None:
+        """Construye la pantalla de selección de dificultad."""
+        self.frame_dificultad = tk.Frame(self.root, bg=self.BG_FONDO)
+
+        for i in range(3):
+            self.frame_dificultad.grid_rowconfigure(i, weight=1, uniform="fila")
+            self.frame_dificultad.grid_columnconfigure(i, weight=1, uniform="col")
+
+        tk.Label(
+            self.frame_dificultad,
+            text="Selecciona la dificultad",
+            font=("Helvetica", 26, "bold"),
+            bg=self.BG_FONDO,
+            fg=self.FG_TITULO,
+        ).grid(column=0, row=0, columnspan=3)
+
+        frame_opciones = tk.Frame(self.frame_dificultad, bg=self.BG_FONDO)
+        frame_opciones.grid(column=1, row=1, rowspan=2)
+
+        niveles = [
+            ("Fácil  (9x9 · 10 minas)", Dificultad.FACIL, "#059669", "#047857"),
+            ("Medio  (16x16 · 40 minas)", Dificultad.MEDIO, "#2563eb", "#1d4ed8"),
+            ("Difícil  (16x30 · 99 minas)", Dificultad.DIFICIL, "#e11d48", "#be123c"),
+        ]
+
+        for texto, nivel, color, color_act in niveles:
+            tk.Button(
+                frame_opciones,
+                text=texto,
+                width=24,
+                height=2,
+                font=("Helvetica", 13, "bold"),
+                bg=color,
+                fg="#ffffff",
+                activebackground=color_act,
+                activeforeground="#ffffff",
+                bd=0,
+                highlightthickness=0,
+                cursor="hand2",
+                command=lambda n=nivel: self._seleccionar_dificultad(n),
+            ).pack(pady=10)
 
         tk.Button(
-            frame_dificultad,
-            text="Difícil",
-            command=lambda: self._cambiar_dificultad(Dificultad.DIFICIL),
-        ).pack(side=tk.LEFT, padx=2)
+            frame_opciones,
+            text="Volver al menú",
+            width=24,
+            height=2,
+            font=("Helvetica", 13, "bold"),
+            bg="#334155",
+            fg="#ffffff",
+            activebackground="#475569",
+            activeforeground="#ffffff",
+            bd=0,
+            highlightthickness=0,
+            cursor="hand2",
+            command=self._mostrar_menu_principal,
+        ).pack(pady=(18, 10))
+
+    def _crear_pantalla_juego(self) -> None:
+        """Construye el contenedor de la partida (barra superior + tablero)."""
+        self.frame_juego = tk.Frame(self.root, bg=self.BG_FONDO)
+
+        self.frame_superior = tk.Frame(
+            self.frame_juego,
+            bg=self.BG_PANEL,
+            padx=14,
+            pady=10,
+        )
+        self.frame_superior.pack(fill=tk.X)
+
+        tk.Button(
+            self.frame_superior,
+            text="← Regresar",
+            font=("Helvetica", 11, "bold"),
+            bg="#0284c7",
+            fg="#ffffff",
+            activebackground="#0369a1",
+            activeforeground="#ffffff",
+            bd=0,
+            padx=12,
+            pady=6,
+            cursor="hand2",
+            command=self._regresar_a_dificultad,
+        ).pack(side=tk.LEFT, padx=(0, 8))
+
+        tk.Button(
+            self.frame_superior,
+            text="Menú",
+            font=("Helvetica", 11, "bold"),
+            bg="#334155",
+            fg="#ffffff",
+            activebackground="#475569",
+            activeforeground="#ffffff",
+            bd=0,
+            padx=12,
+            pady=6,
+            cursor="hand2",
+            command=self._volver_al_menu,
+        ).pack(side=tk.LEFT, padx=(0, 8))
 
         tk.Button(
             self.frame_superior,
             text="Reiniciar",
+            font=("Helvetica", 11, "bold"),
+            bg="#2563eb",
+            fg="#ffffff",
+            activebackground="#1d4ed8",
+            activeforeground="#ffffff",
+            bd=0,
+            padx=12,
+            pady=6,
+            cursor="hand2",
             command=self._al_reiniciar,
-        ).pack(side=tk.LEFT, padx=12)
+        ).pack(side=tk.LEFT, padx=(0, 8))
 
-        tk.Button(#Botón necesario para salir del juego sin usar Ctrl + C en terminal
+        tk.Button(
             self.frame_superior,
             text="Salir",
-            command=self._al_salir,
-        ).pack(side=tk.LEFT, padx=2)
+            font=("Helvetica", 11, "bold"),
+            bg="#991b1b",
+            fg="#ffffff",
+            activebackground="#7f1d1d",
+            activeforeground="#ffffff",
+            bd=0,
+            padx=12,
+            pady=6,
+            cursor="hand2",
+            command=self.root.destroy,
+        ).pack(side=tk.LEFT, padx=(0, 8))
 
         tk.Button( #Botón pantalla completa c:
             self.frame_superior,
@@ -93,13 +269,76 @@ class VentanaBuscaminas:
         self.etiqueta_tiempo = tk.Label(
             self.frame_superior,
             text="Tiempo: 0 s",
-            font=("Arial", 11, "bold"),
+            font=("Courier", 13, "bold"),
+            bg=self.BG_RELOJ,
+            fg=self.FG_ACENTO,
+            padx=12,
+            pady=6,
         )
         self.etiqueta_tiempo.pack(side=tk.RIGHT)
 
-    def _cambiar_dificultad(self, nivel: Dificultad) -> None:
+        self.contenedor_tablero = tk.Frame(
+            self.frame_juego,
+            bg=self.BG_FONDO,
+            padx=16,
+            pady=16,
+        )
+        self.contenedor_tablero.pack(fill=tk.BOTH, expand=True)
+
+    # ------------------------------------------------------------------
+    # Navegación entre pantallas
+    # ------------------------------------------------------------------
+    def _ocultar_pantallas(self) -> None:
+        self.frame_menu.pack_forget()
+        self.frame_dificultad.pack_forget()
+        self.frame_juego.pack_forget()
+
+    def _mostrar_menu_principal(self) -> None:
+        self._ocultar_pantallas()
+        self._centrar_ventana(620, 560)
+        self.frame_menu.pack(fill="both", expand=True)
+
+    def _mostrar_menu_dificultad(self) -> None:
+        self._ocultar_pantallas()
+        self._centrar_ventana(620, 580)
+        self.frame_dificultad.pack(fill="both", expand=True)
+
+    def _mostrar_pantalla_juego(self, filas: int, columnas: int) -> None:
+        self._ocultar_pantallas()
+
+        # Tamaño cómodo de casilla según la densidad del tablero
+        if columnas <= 10:
+            tam_celda = 58
+        elif columnas <= 18:
+            tam_celda = 44
+        else:
+            tam_celda = 38
+
+        ancho_deseado = max(560, columnas * tam_celda + 64)
+        alto_deseado = max(560, filas * tam_celda + 120)
+
+        self._centrar_ventana(ancho_deseado, alto_deseado)
+        self.frame_juego.pack(fill="both", expand=True)
+
+    # ------------------------------------------------------------------
+    # Eventos delegados al controlador
+    # ------------------------------------------------------------------
+
+    def _seleccionar_dificultad(self, nivel: Dificultad) -> None:
         if self.controlador:
             self.controlador.iniciar_juego(nivel)
+
+    def _regresar_a_dificultad(self) -> None:
+        """Abandona la partida actual y regresa directo al selector de dificultad."""
+        if self.controlador:
+            self.controlador.reloj.reiniciar()
+        self._mostrar_menu_dificultad()
+
+    def _volver_al_menu(self) -> None:
+        """Abandona la partida actual y regresa al menú principal."""
+        if self.controlador:
+            self.controlador.reloj.reiniciar()
+        self._mostrar_menu_principal()
 
     def _al_reiniciar(self) -> None:
         if self.controlador:
@@ -113,21 +352,18 @@ class VentanaBuscaminas:
         if self.controlador:
             self.controlador.manejar_clic_derecho(fila, columna)
 
-    def _al_salir(self) -> None: #Para que termine la app
-        """Cierra la aplicación gráfica de forma limpia."""
-        self.root.destroy()
-
-    def centrar_ventana(self) -> None:  #Centramos la ventana
-        """Centra la ventana principal en la pantalla."""
-        self.root.update_idletasks()
-        ancho = self.root.winfo_width()
-        alto = self.root.winfo_height()
+    def _centrar_ventana(self, ancho: int, alto: int) -> None:
+        """Ajusta la geometría sin salirse de la pantalla y centra la ventana."""
         ancho_pantalla = self.root.winfo_screenwidth()
         alto_pantalla = self.root.winfo_screenheight()
 
-        x = (ancho_pantalla // 2) - (ancho // 2)
-        y = (alto_pantalla // 2) - (alto // 2)
-        self.root.geometry(f"+{x}+{y}")
+        ancho_final = min(ancho, int(ancho_pantalla * 0.92))
+        alto_final = min(alto, int(alto_pantalla * 0.86))
+
+        pos_x = max(0, (ancho_pantalla - ancho_final) // 2)
+        pos_y = max(0, (alto_pantalla - alto_final) // 2)
+
+        self.root.geometry(f"{ancho_final}x{alto_final}+{pos_x}+{pos_y}")
 
     def _salir_pantalla_completa(self) -> None: #Funciones de pantalla completa
         if self.root.attributes("-fullscreen"):
@@ -136,7 +372,9 @@ class VentanaBuscaminas:
             self.root.geometry("")
             self.root.update_idletasks()
             self.root.resizable(False, False)
-            self.root.after(50, self.centrar_ventana)
+            ancho = self.root.winfo_width()
+            alto = self.root.winfo_height()
+            self.root.after(50, lambda a=ancho, b=alto: self._centrar_ventana(a, b))
 
     def alternar_pantalla_completa(self) -> None:
         if self.root.attributes("-fullscreen"):
@@ -151,10 +389,33 @@ class VentanaBuscaminas:
             self.etiqueta_tiempo.config(text=f"Tiempo: {segundos} s")
         self.root.after(500, self._actualizar_reloj)
 
+
+
     def dibujar_tablero(self, filas: int, columnas: int) -> None:
-        """Limpia el tablero anterior y dibuja una cuadrícula nueva de botones."""
-        for widget in self.frame_tablero.winfo_children():
-            widget.destroy()
+        """Reconstruye la cuadrícula del tablero con botones grandes y responsivos."""
+        if self.frame_tablero is not None:
+            self.frame_tablero.destroy()
+
+        self.frame_tablero = tk.Frame(
+            self.contenedor_tablero,
+            bg=self.BG_PANEL,
+            padx=6,
+            pady=6,
+        )
+        self.frame_tablero.pack(fill=tk.BOTH, expand=True)
+
+        # Tamaño de fuente proporcional al número de columnas
+        if columnas <= 10:
+            tam_fuente = 16
+        elif columnas <= 18:
+            tam_fuente = 13
+        else:
+            tam_fuente = 11
+
+        for f in range(filas):
+            self.frame_tablero.grid_rowconfigure(f, weight=1, uniform="fila_tab")
+        for c in range(columnas):
+            self.frame_tablero.grid_columnconfigure(c, weight=1, uniform="col_tab")
 
         self.botones = []
 
@@ -164,14 +425,17 @@ class VentanaBuscaminas:
                 boton = tk.Button(
                     self.frame_tablero,
                     text="",
-                    width=2,
-                    height=1,
-                    font=("Arial", 10, "bold"),
-                    bg="#cccccc",
+                    font=("Helvetica", tam_fuente, "bold"),
+                    bg=self.BG_CUBIERTA,
+                    fg=self.FG_TITULO,
+                    activebackground=self.BG_CUBIERTA_ACT,
+                    activeforeground=self.FG_TITULO,
                     relief=tk.RAISED,
+                    bd=2,
+                    highlightthickness=0,
+                    cursor="hand2",
                     command=lambda fila=f, col=c: self._al_clic_izquierdo(fila, col),
                 )
-                # Compatibilidad clic derecho en Linux/Windows (<Button-3>) y macOS (<Button-2>)
                 boton.bind(
                     "<Button-3>",
                     lambda _e, fila=f, col=c: self._al_clic_derecho(fila, col),
@@ -180,35 +444,59 @@ class VentanaBuscaminas:
                     "<Button-2>",
                     lambda _e, fila=f, col=c: self._al_clic_derecho(fila, col),
                 )
-                boton.grid(row=f, column=c)
+                boton.grid(row=f, column=c, sticky="nsew", padx=1, pady=1)
                 fila_botones.append(boton)
             self.botones.append(fila_botones)
 
-            self.centrar_ventana() #centramos la ventana
+        self._mostrar_pantalla_juego(filas, columnas)
 
     def actualizar_casilla(self, casilla: Casilla) -> None:
         """Actualiza el aspecto visual de un botón según el estado actual de su Casilla."""
         boton = self.botones[casilla.fila][casilla.columna]
 
         if casilla.estado == EstadoCasilla.CUBIERTA:
-            boton.config(text="", bg="#cccccc", fg="black", relief=tk.RAISED)
+            boton.config(
+                text="",
+                bg=self.BG_CUBIERTA,
+                fg=self.FG_TITULO,
+                activebackground=self.BG_CUBIERTA_ACT,
+                relief=tk.RAISED,
+            )
 
         elif casilla.estado == EstadoCasilla.CON_BANDERA:
-            boton.config(text="⚑", bg="#cccccc", fg="#cc0000", relief=tk.RAISED)
+            boton.config(
+                text="⚑",
+                bg=self.BG_BANDERA,
+                fg=self.FG_BANDERA,
+                activebackground=self.BG_BANDERA,
+                relief=tk.RAISED,
+            )
 
         elif casilla.estado == EstadoCasilla.DESCUBIERTA:
             if casilla.tiene_mina:
-                boton.config(text="✹", bg="#ff4d4d", fg="black", relief=tk.SUNKEN)
+                boton.config(
+                    text="✹",
+                    bg=self.BG_MINA,
+                    fg="#ffffff",
+                    activebackground=self.BG_MINA,
+                    relief=tk.SUNKEN,
+                )
             elif casilla.minas_vecinas > 0:
-                color = self.COLORES_NUMEROS.get(casilla.minas_vecinas, "black")
+                color = self.COLORES_NUMEROS.get(casilla.minas_vecinas, "#1e293b")
                 boton.config(
                     text=str(casilla.minas_vecinas),
-                    bg="#ededed",
+                    bg=self.BG_DESCUBIERTA,
                     fg=color,
+                    activebackground=self.BG_DESCUBIERTA,
                     relief=tk.SUNKEN,
                 )
             else:
-                boton.config(text="", bg="#ededed", relief=tk.SUNKEN)
+                boton.config(
+                    text="",
+                    bg=self.BG_DESCUBIERTA,
+                    activebackground=self.BG_DESCUBIERTA,
+                    relief=tk.SUNKEN,
+                )
 
     def revelar_minas(self, casillas: List[List[Casilla]]) -> None:
         """Revela las minas y marca las banderas equivocadas al perder."""
@@ -232,7 +520,7 @@ class VentanaBuscaminas:
 
                 elif casilla.estado == EstadoCasilla.CON_BANDERA:
                     boton.config(
-                        text="✕",
+                        text="✖",
                         bg="#ffe7a3",
                         fg="#a60000",
                         relief=tk.SUNKEN

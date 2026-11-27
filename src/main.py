@@ -1,6 +1,5 @@
 from src.vista.ventana import VentanaBuscaminas
 from src.controlador.juego_controlador import JuegoControlador
-from src.modelo.enums import Dificultad
 
 
 def main() -> None:
@@ -15,12 +14,9 @@ def main() -> None:
     # Conectamos la vista con el controlador
     vista.asignar_controlador(controlador)
 
-    # Iniciamos una partida en dificultad fácil
-    controlador.iniciar_juego(Dificultad.FACIL)
-
     # Abrimos la ventana y esperamos las acciones del jugador
     vista.iniciar()
 
 
-if __name__ == "__main__": 
+if __name__ == "__main__":
     main()
