@@ -39,6 +39,10 @@ class VentanaBuscaminas:
         self.frame_tablero.pack()
 
         self._crear_panel_superior()
+        self.root.bind("<F11>", lambda _e: self.alternar_pantalla_completa()) #teclas para funciones de pantalla completa
+        self.root.bind("<Escape>", lambda _e: self._salir_pantalla_completa())
+        self.root.bind("<f>", lambda _e: self.alternar_pantalla_completa())
+        self.root.bind("<F>", lambda _e: self.alternar_pantalla_completa())
         self._actualizar_reloj()
 
     def asignar_controlador(self, controlador) -> None:
@@ -80,6 +84,12 @@ class VentanaBuscaminas:
             command=self._al_salir,
         ).pack(side=tk.LEFT, padx=2)
 
+        tk.Button( #Botón pantalla completa c:
+            self.frame_superior,
+            text="Cambiar pantalla",
+            command=self.alternar_pantalla_completa,
+        ).pack(side=tk.RIGHT, padx=2)
+
         self.etiqueta_tiempo = tk.Label(
             self.frame_superior,
             text="Tiempo: 0 s",
@@ -118,6 +128,21 @@ class VentanaBuscaminas:
         x = (ancho_pantalla // 2) - (ancho // 2)
         y = (alto_pantalla // 2) - (alto // 2)
         self.root.geometry(f"+{x}+{y}")
+
+    def _salir_pantalla_completa(self) -> None: #Funciones de pantalla completa
+        if self.root.attributes("-fullscreen"):
+            self.root.attributes("-fullscreen", False)
+            self.root.resizable(True, True)
+            self.root.geometry("")
+            self.root.update_idletasks()
+            self.root.resizable(False, False)
+            self.root.after(50, self.centrar_ventana)
+
+    def alternar_pantalla_completa(self) -> None:
+        if self.root.attributes("-fullscreen"):
+            self._salir_pantalla_completa()
+        else:
+            self.root.attributes("-fullscreen", True)
 
     def _actualizar_reloj(self) -> None:
         """Refresca el cronómetro en pantalla cada medio segundo."""
