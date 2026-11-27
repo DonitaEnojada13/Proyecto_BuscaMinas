@@ -7,9 +7,33 @@ El proyecto consiste en desarrollar el clásico juego de Buscaminas asegurando u
 Elegimos **Python** como nuestro lenguaje principal por su agilidad y su excelente manejo nativo de la Programación Orientada a Objetos. Aunque el equipo tiene experiencia previa con Java y C++, queríamos evitar la sobrecarga de configurar motores gráficos pesados como JavaFX. Python nos incluye `Tkinter` desde su instalación base, lo cual nos permitió levantar una interfaz gráfica limpia e intuitiva en muy poco tiempo, dejándonos espacio para enfocarnos en lo que realmente evalúa el proyecto: una buena arquitectura y la correcta aplicación de patrones de diseño.
 
 ## 3. Análisis del problema
-Identificamos que el mayor reto lógico no era simplemente acomodar minas, sino gestionar los estados cruzados de las casillas y la recursión en la expansión automática. 
-* **Supuestos y casos límite:** Controlar los bordes de la matriz (para que el algoritmo de búsqueda de vecinos no lance un error de índice fuera de rango) y garantizar que la generación aleatoria de minas jamás coloque dos minas en la misma coordenada.
-* **Requisito Arquitectónico:** El modelo matemático de la matriz debe ser ciego; es decir, no debe tener ni idea de que existe una pantalla o un botón dibujado.
+Uno de los principales retos fue gestionar correctamente los diferentes estados de las casillas y la expansión automática al descubrir una casilla vacía. Para resolverlo, utilizamos un recorrido iterativo mediante una pila. También consideramos situaciones especiales, como los bordes de la matriz, para evitar acceder a posiciones inexistentes, y la distribución aleatoria de minas, para impedir que dos se coloquen en una misma casilla. Además, buscamos mantener la lógica del tablero independiente de la interfaz gráfica, respetando la arquitectura MVC.
+### 3.1. Requisitos funcionales
+Los requisitos funcionales describen lo que el programa debe hacer.
+**Niveles de dificultad:** ofrecer los tres niveles establecidos: fácil (9 × 9, 10 minas), medio (16 × 16, 40 minas) y difícil (16 × 30, 99 minas).
+**Descubrir casillas:** permitir abrir casillas con clic izquierdo y mostrar la cantidad de minas vecinas cuando corresponda.
+**Expansión automática:** cuando se descubre una casilla vacía, descubrir automáticamente sus vecinos, sin abrir casillas con bandera.
+**Banderas:** permitir colocarlas y retirarlas mediante clic derecho.
+**Victoria y derrota:** detectar cuando se descubrieron todas las casillas seguras o cuando el jugador abrió una mina. Al perder, mostrar la ubicación de todas las minas.
+**Temporizador:** mostrar el tiempo transcurrido en segundos, iniciándolo con la primera jugada y deteniéndolo cuando termine la partida.
+**Reinicio:** permitir comenzar una nueva partida y evitar que se sigan realizando movimientos después de ganar o perder.
+### 3.2. Requisitos no funcionales
+Estos requisitos describen cómo debe estar organizado el programa y las características de calidad que debe tener.
+**Arquitectura MVC:** separar el modelo, la vista y el controlador, evitando que la lógica del juego dependa directamente de Tkinter.
+**Organización del código:** utilizar clases y módulos con responsabilidades específicas para facilitar la lectura y el mantenimiento.
+**Patrones de diseño:** aplicar al menos dos patrones y justificar su utilidad dentro de la arquitectura.
+**Interfaz gráfica:** presentar el tablero y sus controles de manera comprensible y responder a eventos del ratón.
+**Pruebas unitarias:** verificar las operaciones principales del motor sin depender de la ejecución de la interfaz gráfica.
+### 3.3. Supuestos y casos límite
+Para implementar correctamente las reglas, consideramos las siguientes situaciones:
+**Un solo jugador:** cada partida es individual y se desarrolla sobre un tablero rectangular.
+**Bordes y esquinas:** una casilla interior puede tener ocho vecinos, una del borde cinco y una esquina tres. Es necesario validar las coordenadas para evitar acceder a posiciones inexistentes.
+**Distribución de minas:** cada casilla puede contener como máximo una mina.
+**Primer movimiento:** la primera casilla descubierta puede contener una mina, ya que el enunciado no exige que sea segura.
+**Casillas con bandera:** no deben descubrirse hasta que se retire la bandera.
+**Casillas descubiertas:** no deben volver a procesarse como nuevas aperturas.
+**Expansión automática:** se implementa mediante una pila que permite recorrer las casillas pendientes de forma iterativa, sin utilizar recursión.
+**Fin de la partida:** al ganar o perder, el tablero debe dejar de aceptar movimientos hasta iniciar una nueva partida.
 
 ## 4. Patrones de Diseño
 Para resolver las limitantes arquitectónicas y cumplir con la separación MVC, aplicamos los siguientes patrones:
