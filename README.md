@@ -78,4 +78,14 @@ cd Modelado_P2/
 Una vez dentro de la carpeta raíz (Modelado_P2):
   -Para la ejecución de las pruebas ejecutamos el comando "pytest" en la terminal y se ejecutarán las pruebas.
 
-  -Para la ejecución del proyecto ejecutamos el comando "python -m src.main" en la terminal y se desplegará la ventana del videojuego (No es necesario compilar).
+  -Para la ejecución del programa:
+  Para iniciar el Buscaminas, se debe abrir una terminal desde la carpeta raíz del proyecto y ejecutar uno de los siguientes comandos:
+  **Opción 1.** Si el sistema reconoce el comando `python`: `python -m src.main`
+  **Opción 2.** Si se utiliza Linux y el comando `python` no está disponible:`python3 -m src.main`
+  Ambos comandos permiten ejecutar el proyecto sin necesidad de compilarlo.
+  Existen dos comandos porque en algunos sistemas operativos, especialmente en distribuciones de Linux, Python 3 se ejecuta mediante el comando `python3`, mientras que `python` puede no estar configurado. Esto no representa una diferencia en el funcionamiento del juego, siempre que se utilice una versión de Python compatible con el proyecto (3.10 o superior).
+  **Opción 3. Entorno virtual (opcional):** Para mantener separadas las dependencias del proyecto, se puede crear un entorno virtual de Python. Por ejemplo, en Linux: python3 -m venv .venv
+  En este ejemplo, .venv es el nombre elegido para la carpeta del entorno virtual, (se puede utilizar otro nombre).
+  Para activarlo: source .venv/bin/activate
+  Y una vez activado, se puede ejecutar el programa mediante: python -m src.main
+  El uso de un entorno virtual es opcional y no es necesario para ejecutar el Buscaminas si Python y las dependencias requeridas ya están instalados.
