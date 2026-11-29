@@ -38,7 +38,7 @@ Para implementar correctamente las reglas, consideramos las siguientes situacion
 ## 4. Patrones de Diseño
 Para resolver las limitantes arquitectónicas y cumplir con la separación MVC, aplicamos los siguientes patrones:
 * **Factory (Fábrica):** Lo utilizamos para encapsular la creación de los tableros. En lugar de llenar nuestra clase principal de condiciones para determinar el tamaño de la matriz, creamos `TableroFactory`, ubicada en `src/modelo/tablero_factory.py`. Esta clase recibe la dificultad seleccionada y devuelve un objeto `Tablero` con las dimensiones y cantidad de minas correspondientes. Por ejemplo, en dificultad media crea un tablero de 16x16 con 40 minas por distribuir. La colocación aleatoria se realiza después, cuando el controlador procesa el primer clic izquierdo. Elegimos este patrón porque centraliza la configuración de los tableros y evita repetir condiciones en otras clases, facilitando agregar nuevas dificultades sin modificar la lógica principal del juego.
-* **Observer (Observador):** Este patrón fue clave para lograr el Modelo-Vista-Controlador. El motor del juego (Modelo) se encarga de calcular la expansión en cascada cuando el usuario toca una casilla vacía, pero como el Modelo tiene prohibido tocar directamente la interfaz, implementamos el patrón Observer. Así, el Controlador se "suscribe" a los cambios del tablero mediante `addObserver()`. Cuando el motor actualiza los estados de varias casillas a la vez, simplemente emite una notificación general con `doNotify()`, y el Controlador, al escucharla mediante `doUpdate()`, actualiza los botones correspondientes en la Vista a través de `_sincronizar_vista()`.
+* **Observer (Observador):** Este patrón fue clave para lograr el Modelo-Vista-Controlador. El motor del juego (Modelo) se encarga de calcular la expansión en cascada cuando el usuario toca una casilla vacía, pero como el Modelo tiene prohibido tocar directamente la interfaz, implementamos el patrón Observer. Así, el Controlador se "suscribe" a los cambios del tablero mediante `addObserver()`. Cuando el motor actualiza los estados de varias casillas a la vez, simplemente emite una notificación general con `doNotify()`, y el Controlador, al escucharla mediante `doUpdate()`, actualiza los botones correspondientes en la Vista a través de `_sincronizar_vista()`. Elegimos este patrón en lugar de actualizar directamente la interfaz desde el Modelo, porque permite mantener separadas las responsabilidades y facilita modificar la Vista sin cambiar la lógica del juego.
 
 ## 5. Diagrama de Clases (Arquitectura MVC)
 A continuación se presenta el diseño estructurado de nuestra solución, donde se aprecia la clara división entre la lógica de datos, la gestión de la ventana visual y los patrones implementados:
@@ -52,16 +52,16 @@ Para evitar ambigüedades durante la codificación, a continuación se detalla l
 * **Enums (EstadoCasilla, Dificultad, EstadoPartida):** Sustituyen el uso de textos y booleanos sueltos para evitar estados inválidos. Garantizan que una casilla solo pueda estar Cubierta, Descubierta o Con Bandera; y que la partida solo pueda estar En Curso, Ganada o Perdida.
 * **Casilla:** Objeto contenedor. Guarda sus propias coordenadas (fila, columna) para facilitar su actualización en la interfaz gráfica, además de llevar el conteo de sus minas vecinas.
 * **Tablero:** El motor matemático.
-    * `generar_minas()`: Se ejecuta una sola vez al instanciar el tablero. Reparte aleatoriamente las minas sin repetirlas.
-    * `calcular_vecinos()`: Recorre el tablero una vez colocadas las minas para asignarle a cada casilla segura el número que se mostrará en pantalla.
-    * `abrir_casilla(fila, columna)`: Contiene la lógica de recursión. Si la casilla está vacía (0 vecinas), descubre en cascada a todos sus vecinos seguros.
-    * `verificar_tablero()`: Evalúa si el jugador tocó una mina o si ya despejó todas las casillas seguras, devolviendo el estado de la partida actualizado.
+    * `generar_minas()`: Distribuye aleatoriamente las minas sin repetir posiciones. El controlador lo llama al procesar el primer clic izquierdo.
+    * `calcular_vecinos()`: Recorre el tablero una vez colocadas las minas para asignarle a cada casilla segura el número de minas que tiene alrededor.
+    * `abrir_casilla(fila, columna)`: Descubre una casilla y, si está vacía, realiza una expansión en cascada mediante una pila iterativa.
+    * `verificar_tablero()`: Comprueba si todas las casillas seguras fueron descubiertas para determinar la victoria y devuelve el estado actual de la partida.
 * **TableroFactory:** Recibe un nivel de dificultad y construye un objeto `Tablero` con las filas, columnas y minas exactas dictadas por las reglas, aislándonos de la complejidad de su creación.
 
 ### Controlador (El puente)
 * **JuegoControlador:** Intermediario entre lo que el usuario ve y lo que el motor procesa.
     * `manejar_clic_izquierdo()`: Revisa si es el primer movimiento del juego para iniciar el `Temporizador`. Luego, le pasa la coordenada al modelo y actualiza la vista. Si la partida cambia a Perdida o Ganada, bloquea futuros clics.
-    * `reiniciar_juego()`: Método de reseteo. Detiene el reloj, limpia la pantalla visual y solicita a la fábrica un tablero completamente nuevo para iniciar otra partida.
+    * `reiniciar_juego()`: Método de reseteo. Llama a `iniciar_juego()` con la dificultad actual, lo que crea un tablero nuevo mediante la fábrica, reinicia el reloj y vuelve a dibujar la cuadrícula.
 
 ### Vista (La interfaz gráfica)
-* **VentanaBuscaminas:** Clase dedicada 100% a `Tkinter`. Sus métodos `dibujar_tablero()` y `actualizar_casilla()` solo se encargan de pintar botones, cambiar colores y colocar imágenes (banderas o números). No realiza ningún cálculo lógico.
+* **VentanaBuscaminas:** Clase dedicada 100% a `Tkinter`. Sus métodos `dibujar_tablero()` y `actualizar_casilla()` solo se encargan de pintar botones, cambiar colores y mostrar símbolos de banderas y números. No realiza ningún cálculo lógico.
