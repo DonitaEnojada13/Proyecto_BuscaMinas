@@ -39,3 +39,14 @@ aprender y comprender las prácticas y reglas necesarias para poder hacer uso de
 * **Qué parte de la respuesta aceptamos tal cual:** La instalación de pytest y la ejecución de la suite de pruebas (pytest), donde pasaron las 70 pruebas del proyecto incluyendo tests/test_observer.py.
 
 * **Qué parte corregimos o descartamos y por qué (fallo del modelo / edición manual):** Al editar src/modelo/observer.py se borró una línea dentro del método abstracto doUpdate de TableroObserver, dejando la clase siguiente sin bloque indentado previo. Lo detectamos al correr python -m src.main y lo corregimos restaurando la indentación y el cuerpo del método antes de reanudar las pruebas.
+
+### Caso 5: Ejecución del proyecto en Linux con ChatGPT
+* **Prompt utilizado (resumido):** Solicitamos ayuda para ejecutar el Buscaminas desde VS Code
+
+* **¿Por qué decidimos usar esta herramienta?:** Para identificar cómo ejecutar el programa en nuestro entorno de desarrollo.
+
+* **Qué parte de la respuesta aceptamos tal cual:** La recomendación de ejecutar el programa como módulo de Python desde la carpeta raíz del proyecto, utilizando `-m src.main`. .
+
+* **Qué parte corregimos o descartamos y por qué:** Inicialmente, ChatGPT recomendó el comando `python -m src.main`, pero en Debian no funcionó porque el sistema no reconocía el comando `python`. Detectamos el problema al ejecutarlo en la terminal y obtener el mensaje `bash: python: orden no encontrada`. Para resolverlo activamos nuestro entorno virtual de Python. También documentamos en el README la alternativa de utilizar `python3`, que suele estar disponible en distribuciones de Linux.
+
+* **Cómo comprobamos la solución:** Después de activar el entorno virtual pudimos ejecutar el Buscaminas y continuar con las pruebas de la interfaz.
