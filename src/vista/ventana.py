@@ -371,7 +371,6 @@ class VentanaBuscaminas:
             self.root.resizable(True, True)
             self.root.geometry("")
             self.root.update_idletasks()
-            self.root.resizable(False, False)
             ancho = self.root.winfo_width()
             alto = self.root.winfo_height()
             self.root.after(50, lambda a=ancho, b=alto: self._centrar_ventana(a, b))
